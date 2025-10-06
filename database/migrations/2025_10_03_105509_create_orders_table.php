@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\PaymentStatus;
+use App\Models\OrderStatus;
 use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->foreignIdFor(User::class)->constrained()->cascadeOnDelete();
-            $table->foreignIdFor(PaymentStatus::class)->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(OrderStatus::class)->constrained()->cascadeOnDelete();
             $table->timestamps();
         });
     }

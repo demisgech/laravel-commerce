@@ -23,7 +23,7 @@ class Order extends Model
 
     public function paymentStatus(): BelongsTo
     {
-        return $this->belongsTo(PaymentStatus::class);
+        return $this->belongsTo(OrderStatus::class);
     }
 
     public function orderItems(): HasMany

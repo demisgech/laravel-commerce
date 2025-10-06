@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Order;
-use App\Models\PaymentStatus;
+use App\Models\OrderStatus;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -15,7 +15,7 @@ class OrderFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'payment_status' => PaymentStatus::factory(),
+            'payment_status' => OrderStatus::factory(),
         ];
     }
 }

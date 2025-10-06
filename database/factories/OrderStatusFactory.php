@@ -2,12 +2,12 @@
 
 namespace Database\Factories;
 
-use App\Models\PaymentStatus;
+use App\Models\OrderStatus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-class PaymentStatusFactory extends Factory
+class OrderStatusFactory extends Factory
 {
-    protected $model = PaymentStatus::class;
+    protected $model = OrderStatus::class;
 
     public function definition(): array
     {
