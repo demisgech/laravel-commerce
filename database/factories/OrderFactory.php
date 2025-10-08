@@ -14,8 +14,8 @@ class OrderFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory(),
-            'payment_status' => OrderStatus::factory(),
+            'user_id' => User::inRandomOrder()->value('id'),
+            'order_status_id' => OrderStatus::inRandomOrder()->value('id'),
         ];
     }
 }

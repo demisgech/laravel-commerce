@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Address;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class AddressFactory extends Factory
@@ -12,7 +13,12 @@ class AddressFactory extends Factory
     public function definition(): array
     {
         return [
-
+            "user_id" => User::inRandomOrder()->value('id'),
+            "street" => $this->faker->streetName(),
+            "city" => $this->faker->city(),
+            "country" => $this->faker->country(),
+            "zip" => $this->faker->postcode(),
+            "state" => $this->faker->streetSuffix(),
         ];
     }
 }

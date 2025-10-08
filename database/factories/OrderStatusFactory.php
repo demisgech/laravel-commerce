@@ -11,10 +11,8 @@ class OrderStatusFactory extends Factory
 
     public function definition(): array
     {
-        $paymentStatus = ['pending', 'processing', 'completed', 'canceled'];
-
         return [
-            'name' => $this->faker->randomElement($paymentStatus),
+            'name' => $this->faker->word(),
         ];
     }
 }

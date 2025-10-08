@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Carbon;
 
 class ProductFactory extends Factory
 {
@@ -16,11 +16,9 @@ class ProductFactory extends Factory
             'title' => $this->faker->word(),
             'description' => $this->faker->text(),
             'slug' => $this->faker->slug(),
-            'unit_price' => $this->faker->randomFloat(),
+            'unit_price' => $this->faker->randomFloat(max:1000),
             'quantity' => $this->faker->randomNumber(),
-            'category_id' => $this->faker->randomNumber(),
-            'created_at' => Carbon::now(),
-            'updated_at' => Carbon::now(),
+            'category_id' => Category::inRandomOrder()->value('id'),
         ];
     }
 }
