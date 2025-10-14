@@ -15,7 +15,7 @@ class ProfileSeeder extends Seeder
     {
         $users = User::all();
         foreach ($users as $user)
-            Profile::factory(200)->create([
+            Profile::factory()->create([
                 'id' => $user->id,
             ]);
 

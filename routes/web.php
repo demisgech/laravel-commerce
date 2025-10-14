@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\UserService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -11,4 +12,8 @@ Route::get('/home', function () {
         'page_id' => 1,
         'name' => 'Home',
     ];
+});
+
+Route::get("/users", function () {
+    return (new UserService())->getData();
 });
