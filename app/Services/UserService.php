@@ -164,10 +164,18 @@ class UserService
 //                return $row;
 //            });
 
-        return Product::where("unit_price", ">", function (Builder $query) {
-            $query->selectRaw("AVG(unit_price) as avg_price")
-                ->from("products");
-        })->select("id", "title", "unit_price", "quantity")
-            ->get();
+//        return Product::where("unit_price", ">", function (Builder $query) {
+//            $query->selectRaw("AVG(unit_price) as avg_price")
+//                ->from("products");
+//        })->select("id", "title", "unit_price", "quantity")
+//            ->get();
+//        $user = User::where("id", 10)->first();
+//        return $user->orders;
+//        return $user->profile;
+//        return $user->addresses;
+        $users = User::all();
+//        return $users->find(10);
+
+        return $users->fresh(with: "profile");
     }
 }
