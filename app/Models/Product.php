@@ -18,6 +18,7 @@ class Product extends Model
         'unit_price',
         'quantity',
         'category_id',
+        'slug',
     ];
 
     protected $casts = [
