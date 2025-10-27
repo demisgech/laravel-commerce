@@ -56,7 +56,6 @@ class GlobalExceptionHandler extends Handler
             $response['exception'] = class_basename($e);
             $response['trace'] = $e->getTraceAsString();
         }
-
         return response()->json($response, $status);
     }
 

@@ -5,103 +5,61 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ChangePasswordRequest;
 use App\Http\Requests\UserRegisterRequest;
 use App\Http\Requests\UserUpdateRequest;
-use App\Http\Resources\UserResource;
-use App\Models\User;
+use App\Services\UserService;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
+
+    public function __construct(private readonly UserService $userService)
+    {
+
+    }
+
     public function findAll()
     {
-        return response()->json(UserResource::collection(User::all()));
+        $userResource = $this->userService->findAllUsers();
+        return response()->json($userResource, Response::HTTP_OK);
     }
 
     public function findById(int $id)
     {
-        $user = User::find($id);
-        if (!$user) {
-            return new Response(content: [
-                "error" => "User not found"
-            ], status: 404);
-        }
-        return response()->json(new UserResource($user));
+        $userResource = $this->userService->findUserById($id);
+        return response()->json($userResource, Response::HTTP_OK);
     }
 
     public function findByEmail(string $email)
     {
-        $user = User::where('email', $email)->first();
-        if (!$user) {
-            return new Response(content: [
-                "error" => "User not found"
-            ], status: 404);
-        }
-        return response()->json(new UserResource($user));
+        $userResource = $this->userService->findUserByEmail($email);
+        return response()->json($userResource);
     }
 
     public function registerUser(UserRegisterRequest $request)
     {
-        $validatedData = $request->validated();
-        $user = User::create([
-            "first_name" => $validatedData["first_name"],
-            "last_name" => $validatedData["last_name"],
-            "email" => $validatedData["email"],
-            "password" => Hash::make($validatedData["password"]),
-        ]);
-        return response()->json(new UserResource($user), 201);
+        $userResource = $this->userService->createUser($request);
+        return response()->json($userResource, 201);
     }
 
-    public function updateUser(UserUpdateRequest $request, int $id)
+    public function changePassword(int $id, ChangePasswordRequest $request)
     {
-        $user = User::find($id);
-        if (!$user) {
-            return response()->json([
-                "error" => "User not found"
-            ], status: 404);
-        }
-        $validatedData = $request->validated();
-//        $user->first_name = $validatedData["first_name"];
-//        $user->last_name = $validatedData["last_name"];
-        $user->update([...$validatedData]);
-        $user->save();
-        return response()->json(new UserResource($user));
-    }
-
-    //    Action-based update
-
-    public function changePassword(ChangePasswordRequest $request, int $id)
-    {
-        $user = User::find($id);
-        if (!$user) {
-            return response()->json([
-                "error" => "User not found"
-            ], status: 404);
-        }
-        $validatedData = $request->validated();
-//        password has to be rehashed
-
-        if (!Hash::check($validatedData["oldPassword"], $user->password)) {
-            return new Response(content: [
-                "error" => "Unauthorized"
-            ], status: 401);
-        }
-        $user->password = Hash::make($validatedData["newPassword"]);
-        $user->save();
+        $this->userService->changePassword($id, $request);
         return response()->json([
             "success" => "Password changed successfully!!"
         ]);
     }
 
-    public function deleteUser(string $id)
+    public function updateUser(int $id, UserUpdateRequest $request)
     {
-        $user = User::find($id);
-        if (!$user) {
-            return response()->json([
-                "error" => "User not found"
-            ], 404);
-        }
-        $user->delete();
-        return new Response(status: 204);
+        $userResource = $this->userService->updateUser($id, $request);
+        return response()->json($userResource);
+    }
+
+    //    Action-based update
+
+    public function deleteUser(int $id)
+    {
+        $this->userService->deleteUser($id);
+        return response()->json(status: 204);
     }
 
 }
