@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -25,3 +26,15 @@ Route::controller(ProductController::class)
         Route::delete("/{id}", "deleteProduct");
     });
 
+Route::controller(CategoryController::class)
+    ->prefix('/categories')
+    ->group(function () {
+        Route::get("", "findAll");
+        Route::get("/{id}", "findById");
+        Route::post("", "createCategory");
+        Route::put("/{id}", "updateCategory");
+        Route::delete("/{id}", "deleteCategory");
+
+        //Get products per category
+        Route::get("/{id}/products", "getProductsByCategoryId");
+    });
