@@ -4,114 +4,64 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CartAddItemRequest;
 use App\Http\Requests\CartUpdateItemRequest;
-use App\Http\Resources\CartItemResource;
-use App\Http\Resources\CartResource;
-use App\Models\Cart;
-use App\Models\CartItem;
-use App\Models\Product;
+use App\Services\CartService;
 
 class CartController extends Controller
 {
 
+    public function __construct(private readonly CartService $cartService)
+    {
+
+    }
+
 //    Carts
     public function getAllCarts()
     {
-        return response()->json(CartResource::collection(Cart::all()));
+        $carts = $this->cartService->getAllCarts();
+        return response()->json($carts);
     }
 
-    public function getCartById(string $id)
+    public function getCartById(string $cartId)
     {
-        $cart = Cart::find($id);
-        if (is_null($cart)) {
-            return response()->json(['error' => 'Cart not found'], 404);
-        }
-        return response()->json(new CartResource($cart));
+        $cartResource = $this->cartService->getCarById($cartId);
+        return response()->json($cartResource);
     }
 
     public function createCart()
     {
-        $cart = new Cart();
-        $cart->save();
-        return response()->json(new CartResource($cart), 201);
+        $cartResource = $this->cartService->createCart();
+        return response()->json($cartResource, 201);
     }
 
-    public function deleteCart(string $id)
+    public function deleteCart(string $cartId)
     {
-        $cart = Cart::find($id);
-        if (is_null($cart)) {
-            return response()->json(['error' => 'Cart not found'], 404);
-        }
-        $cart->delete();
+        $this->cartService->deleteCart($cartId);
         return response()->noContent();
     }
 
 //    CartItems
 
-    public function getCartItems(string $id)
+    public function getCartItems(string $cartId)
     {
-        $cart = Cart::find($id);
-        if (is_null($cart)) {
-            return response()->json(['error' => 'Cart not found'], 404);
-        }
-        return response()->json(CartItemResource::collection($cart->items));
+        $cartItemResource = $this->cartService->getCartItems($cartId);
+        return response()->json($cartItemResource);
     }
 
     public function addItemToCart(string $cartId, CartAddItemRequest $request)
     {
-        $validatedData = $request->validated();
-        $cart = Cart::find($cartId);
-        if (is_null($cart)) {
-            return response()->json(['error' => 'Cart not found'], 404);
-        }
-        $product = Product::find($validatedData['productId']);
-        if (is_null($product)) {
-            return response()->json(['error' => 'Bad Request'], 400);
-        }
-        $cartItem = $cart->items->where('product_id', $product->id)->first();
-        if (!is_null($cartItem)) {
-            $cartItem->quantity += $validatedData['quantity'];
-        } else {
-            $cartItem = new CartItem();
-            $cartItem->product_id = $product->id;
-            $cartItem->cart_id = $cart->id;
-            $cartItem->quantity = $validatedData['quantity'];
-        }
-        $cartItem->save();
-        return response()->json(new CartItemResource($cartItem));
+        $cartItemResource = $this->cartService->addItemToCart($cartId, $request);
+        return response()->json($cartItemResource, 201);
     }
 
     public function updateCartItem(string $cartId, int $productId, CartUpdateItemRequest $request)
     {
-        $validatedData = $request->validated();
-        $cart = Cart::find($cartId);
-        if (is_null($cart)) {
-            return response()->json(['error' => 'Cart not found'], 404);
-        }
-        $product = Product::find($productId);
-        if (is_null($product)) {
-            return response()->json(['error' => 'Bad Request'], 400);
-        }
-        $cartItem = $cart->items->where('product_id', $product->id)->first();
-        if (is_null($cartItem)) {
-            return response()->json(['error' => 'Item not found'], 404);
-        }
-        $cartItem->quantity = $validatedData['quantity'];
-        $cartItem->save();
-        return response()->json(new CartItemResource($cartItem));
+        $cartItemResource = $this->cartService->updateCartItem($cartId, $productId, $request);
+        return response()->json($cartItemResource);
     }
 
     public function deleteCartItem(string $cartId, int $productId)
     {
-        $cart = Cart::find($cartId);
-        if (is_null($cart)) {
-            return response()->json(['error' => 'Cart not found'], 404);
-        }
-        $cartItem = $cart->items->where('product_id', $productId)->first();
-        if (is_null($cartItem)) {
-            return response()->json(['error' => 'Item not found'], 404);
-        }
-
-        $cartItem->delete();
+        $this->cartService->deleteCartItem($cartId, $productId);
         return response()->noContent();
     }
 
