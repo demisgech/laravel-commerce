@@ -22,3 +22,8 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+*.scribe*
+
+/resources/views/
+/storage/api-docs/
+/public/vendor/
