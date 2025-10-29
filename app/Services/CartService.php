@@ -3,14 +3,12 @@
 namespace App\Services;
 
 use App\Exceptions\CartNotFoundException;
-use App\Exceptions\ItemNotFoundException;
 use App\Exceptions\ProductNotFoundException;
 use App\Http\Requests\CartAddItemRequest;
 use App\Http\Requests\CartUpdateItemRequest;
 use App\Http\Resources\CartItemResource;
 use App\Http\Resources\CartResource;
 use App\Models\Cart;
-use App\Models\CartItem;
 use App\Models\Product;
 
 class CartService
@@ -66,15 +64,7 @@ class CartService
         if (is_null($product)) {
             throw new ProductNotFoundException("Product not found");
         }
-        $cartItem = $cart->items->where('product_id', $product->id)->first();
-        if (!is_null($cartItem)) {
-            $cartItem->quantity += $validatedData['quantity'];
-        } else {
-            $cartItem = new CartItem();
-            $cartItem->product_id = $product->id;
-            $cartItem->cart_id = $cart->id;
-            $cartItem->quantity = $validatedData['quantity'];
-        }
+        $cartItem = $cart->addItem($cartId, $product->id, $validatedData['quantity']);
         $cartItem->save();
         return new CartItemResource($cartItem);
     }
@@ -91,11 +81,7 @@ class CartService
             throw new ProductNotFoundException("Product not found");
         }
 
-        $cartItem = $cart->items->where('product_id', $product->id)->first();
-        if (is_null($cartItem)) {
-            throw new ItemNotFoundException("Item not found");
-        }
-        $cartItem->quantity = $validatedData['quantity'];
+        $cartItem = $cart->updateItem($productId, $validatedData['quantity']);
         $cartItem->save();
         return new CartItemResource($cartItem);
     }
@@ -106,11 +92,6 @@ class CartService
         if (is_null($cart)) {
             throw new CartNotFoundException("Cart not found");
         }
-        $cartItem = $cart->items->where('product_id', $productId)->first();
-        if (is_null($cartItem)) {
-            throw new ItemNotFoundException("Item not found");
-        }
-
-        $cartItem->delete();
+        $cart->removeItem($productId);
     }
 }
