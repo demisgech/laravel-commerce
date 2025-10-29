@@ -7,7 +7,6 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
@@ -27,35 +26,30 @@ class GlobalExceptionHandler extends Handler
     public function register(): void
     {
         $this->renderable(function (Throwable $e, $request) {
-            if ($request->expectsJson()) {
-                return $this->handleApiException($e);
-            }
+            return $this->handleApiException($e);
         });
     }
 
     /**
      * Handle API exceptions globally and format JSON responses.
      */
-    protected function handleApiException(Throwable $e): JsonResponse
+    protected function handleApiException(Throwable $ex): JsonResponse
     {
-        $status = $this->getStatusCodeFor($e);
-        $message = $this->getMessageFor($e);
-        $errors = $this->getErrorsFor($e);
+        $status = $this->getStatusCodeFor($ex);
+        $errorMessage = $this->getMessageFor($ex);
 
-        $response = [
-            'success' => false,
-            'message' => $message,
-        ];
+        $response = ['message' => $errorMessage];
 
-        if (!empty($errors)) {
-            $response['errors'] = $errors;
+        if ($ex instanceof ValidationException) {
+            $response['errors'] = $ex->errors();
         }
-
         // Include error details only in debug mode
         if (config('app.debug')) {
-            $response['exception'] = class_basename($e);
-            $response['trace'] = $e->getTraceAsString();
+            $response['exception'] = class_basename($ex);
+            $response['trace'] = $ex->getTraceAsString();
         }
+        unset($response['exception'], $response['trace']);
+
         return response()->json($response, $status);
     }
 
@@ -64,6 +58,11 @@ class GlobalExceptionHandler extends Handler
      */
     protected function getStatusCodeFor(Throwable $e): int
     {
+        // If exception has a getStatusCode method (custom exceptions)
+        if (method_exists($e, 'getStatusCode')) {
+            return $e->getStatusCode();
+        }
+
         return match (true) {
             $e instanceof ValidationException => 422,
             $e instanceof ModelNotFoundException => 404,
@@ -76,6 +75,11 @@ class GlobalExceptionHandler extends Handler
 
     protected function getMessageFor(Throwable $e): string
     {
+        // If exception has a message, use it
+        if (!empty($e->getMessage())) {
+            return $e->getMessage();
+        }
+
         return match (true) {
             $e instanceof ValidationException => 'Validation failed',
             $e instanceof ModelNotFoundException => 'Resource not found',
@@ -87,56 +91,26 @@ class GlobalExceptionHandler extends Handler
     }
 
     /**
-     * Extract validation errors if available.
-     */
-    protected function getErrorsFor(Throwable $e): ?array
-    {
-        return $e instanceof ValidationException ? $e->errors() : null;
-    }
-
-    /**
      * Override the default behavior for unauthenticated requests.
      */
-    protected function unauthenticated(
-        $request,
-        AuthenticationException $exception): Response|JsonResponse
+    protected function unauthenticated($request, AuthenticationException $ex): JsonResponse
     {
-        return response()->json([
-            'success' => false,
-            'message' => 'Unauthenticated',
-        ], 401);
+        return $this->handleApiException($ex);
     }
 
     /**
      * Override validation exception response to avoid redirects.
      */
-    protected function invalidJson(
-        $request,
-        ValidationException $exception): JsonResponse
+    protected function invalidJson($request, ValidationException $ex): JsonResponse
     {
-        return response()->json([
-            'success' => false,
-            'message' => 'Validation failed',
-            'errors' => $exception->errors(),
-        ], 422);
+        return $this->handleApiException($ex);
     }
 
     /**
      * Override default redirect behavior for validation failures (non-JSON).
      */
-    protected function invalid(
-        $request,
-        ValidationException $exception): Response|JsonResponse
+    protected function invalid($request, ValidationException $ex): JsonResponse
     {
-        if ($request->expectsJson()) {
-            return $this->invalidJson($request, $exception);
-        }
-
-        // Force JSON for APIs — never redirect
-        return response()->json([
-            'success' => false,
-            'message' => 'Validation failed',
-            'errors' => $exception->errors(),
-        ], 422);
+        return $this->handleApiException($ex);
     }
 }
