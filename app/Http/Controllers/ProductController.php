@@ -40,6 +40,7 @@ class ProductController extends Controller
     public function deleteProduct(int $id)
     {
         $this->productService->deleteProduct($id);
-        return response()->json(status: 204);
+//        return response()->json(status: 204);
+        return response()->noContent();
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
@@ -37,4 +38,23 @@ Route::controller(CategoryController::class)
 
         //Get products per category
         Route::get("/{id}/products", "getProductsByCategoryId");
+    });
+
+Route::controller(CartController::class)
+    ->prefix('/carts')
+    ->group(function () {
+
+//        Carts
+        Route::get("", "getAllCarts");
+        Route::get("/{id}", "getCartById");
+        Route::post("", "createCart");
+        Route::delete("/{id}", "deleteCart");
+
+//        CartItems
+
+        Route::get("/{id}/items", "getCartItems");
+        Route::post("/{cartId}/items", "addItemToCart");
+        Route::patch("/{cartId}/items/{productId}", "updateCartItem");
+        Route::delete("/{cartId}/items/{productId}", "deleteCartItem");
+
     });

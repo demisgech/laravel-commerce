@@ -24,6 +24,7 @@ class Product extends Model
     protected $casts = [
         "unit_price" => "decimal:2",
     ];
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
@@ -42,6 +43,11 @@ class Product extends Model
     public function wishlists(): HasMany
     {
         return $this->hasMany(Wishlist::class);
+    }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
     }
 
 }

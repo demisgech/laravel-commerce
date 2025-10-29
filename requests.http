@@ -1,0 +1,20 @@
+### GET request to example server
+GET http://localhost:8000/api/users
+#Authorization: Bearer {{$auth.token("")}}
+
+###
+# Post Request
+
+POST http://localhost:8000/api/users
+Content-Type: application/json
+
+{
+    "first_name":"Alex",
+    "last_name":"Kebede",
+    "email":"alex.kebede@domain.com",
+    "password":"12312312"
+}
+
+###
+
+GET http://localhost:8000/api/carts
