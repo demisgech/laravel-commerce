@@ -13,9 +13,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
         $this->app->singleton(ExceptionHandler::class,GlobalExceptionHandler::class);
     }
+
 
     /**
      * Bootstrap any application services.

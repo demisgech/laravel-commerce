@@ -2,9 +2,9 @@
 
 namespace App\Exceptions;
 
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use RuntimeException;
 
-class ItemNotFoundException extends NotFoundHttpException
+class ItemNotFoundException extends RuntimeException
 {
 
 }

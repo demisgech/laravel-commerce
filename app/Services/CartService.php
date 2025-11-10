@@ -11,6 +11,7 @@ use App\Http\Resources\CartResource;
 use App\Models\Cart;
 use App\Models\Product;
 
+
 class CartService
 {
     public function getAllCarts()

@@ -2,23 +2,23 @@
 
 namespace App\Exceptions;
 
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\UnauthorizedException;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
+use Tymon\JWTAuth\Exceptions\JWTException;
+use Tymon\JWTAuth\Exceptions\TokenExpiredException;
+use Tymon\JWTAuth\Exceptions\TokenInvalidException;
 
 class GlobalExceptionHandler extends Handler
 {
-    /**
-     * A list of the exception types that are not reported.
-     */
-    protected $dontReport = [
-        //
-    ];
+
 
     /**
      * Register the exception handling callbacks for the application.
@@ -30,87 +30,74 @@ class GlobalExceptionHandler extends Handler
         });
     }
 
-    /**
-     * Handle API exceptions globally and format JSON responses.
-     */
+    public function render($request, Throwable $ex): Response
+    {
+        $this->handleApiException($ex);
+        return parent::render($request, $ex);
+    }
+
     protected function handleApiException(Throwable $ex): JsonResponse
     {
-        $status = $this->getStatusCodeFor($ex);
-        $errorMessage = $this->getMessageFor($ex);
+        // Handle HTTP method exceptions
+        if ($ex instanceof MethodNotAllowedHttpException) {
+            return response()->json([
+                'error' => 'Method not allowed',
+                'allowed_methods' => $ex->getHeaders()['Allow'] ?? 'GET, POST, PUT, PATCH, DELETE',
+            ], 405);
+        }
 
-        $response = ['message' => $errorMessage];
+        if ($ex instanceof NotFoundHttpException) {
+            return response()->json([
+                'error' => 'Endpoint not found',
+            ], 404);
+        }
+
+        if ($ex instanceof RuntimeException) {
+            return response()->json([
+                'error' => $ex->getMessage(),
+            ], 404);
+        }
 
         if ($ex instanceof ValidationException) {
-            $response['errors'] = $ex->errors();
-        }
-        // Include error details only in debug mode
-        if (config('app.debug')) {
-            $response['exception'] = class_basename($ex);
-            $response['trace'] = $ex->getTraceAsString();
-        }
-        unset($response['exception'], $response['trace']);
-
-        return response()->json($response, $status);
-    }
-
-    /**
-     * Get an appropriate HTTP status code for the given exception.
-     */
-    protected function getStatusCodeFor(Throwable $e): int
-    {
-        // If exception has a getStatusCode method (custom exceptions)
-        if (method_exists($e, 'getStatusCode')) {
-            return $e->getStatusCode();
+            return response()->json([
+                'errors' => [...$ex->errors()],
+            ], 400);
         }
 
-        return match (true) {
-            $e instanceof ValidationException => 422,
-            $e instanceof ModelNotFoundException => 404,
-            $e instanceof AuthenticationException => 401,
-            $e instanceof AuthorizationException => 403,
-            $e instanceof HttpException => $e->getStatusCode(),
-            default => 500,
-        };
-    }
-
-    protected function getMessageFor(Throwable $e): string
-    {
-        // If exception has a message, use it
-        if (!empty($e->getMessage())) {
-            return $e->getMessage();
+        if ($ex instanceof UnauthorizedException) {
+            return response()->json([
+                "error" => $ex->getMessage(),
+            ], 403);
         }
 
-        return match (true) {
-            $e instanceof ValidationException => 'Validation failed',
-            $e instanceof ModelNotFoundException => 'Resource not found',
-            $e instanceof AuthenticationException => 'Unauthenticated',
-            $e instanceof AuthorizationException => 'Unauthorized action',
-            $e instanceof HttpException => $e->getMessage() ?: 'HTTP error occurred',
-            default => 'Internal server error',
-        };
-    }
+        if ($ex instanceof AuthenticationException) {
+            return response()->json([
+                "error" => $ex->getMessage(),
+            ], 401);
+        }
 
-    /**
-     * Override the default behavior for unauthenticated requests.
-     */
-    protected function unauthenticated($request, AuthenticationException $ex): JsonResponse
-    {
-        return $this->handleApiException($ex);
-    }
+        // Handle JWT exceptions
+        if ($ex instanceof TokenExpiredException) {
+            return response()->json([
+                'error' => 'Token expired',
+            ], 401);
+        }
 
-    /**
-     * Override validation exception response to avoid redirects.
-     */
-    protected function invalidJson($request, ValidationException $ex): JsonResponse
-    {
-        return $this->handleApiException($ex);
-    }
+        if ($ex instanceof TokenInvalidException) {
+            return response()->json([
+                'error' => 'Token invalid',
+            ], 401);
+        }
 
-    /**
-     * Override default redirect behavior for validation failures (non-JSON).
-     */
-    protected function invalid($request, ValidationException $ex): JsonResponse
-    {
-        return $this->handleApiException($ex);
+        if ($ex instanceof JWTException) {
+            return response()->json([
+                'error' => 'Token not provided',
+            ], 401);
+        }
+
+        // Default fallback
+        return response()->json([
+            'error' => config('app.debug') ? $ex->getMessage() : 'Server Error',
+        ], 500);
     }
 }

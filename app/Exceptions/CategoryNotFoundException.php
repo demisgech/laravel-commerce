@@ -2,9 +2,11 @@
 
 namespace App\Exceptions;
 
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use RuntimeException;
+use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 
-class CategoryNotFoundException extends NotFoundHttpException
+
+class CategoryNotFoundException extends RuntimeException
 {
 
 }

@@ -2,9 +2,8 @@
 
 namespace App\Exceptions;
 
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use RuntimeException;
 
-class CartNotFoundException extends NotFoundHttpException
+class CartNotFoundException extends RuntimeException
 {
-
 }
