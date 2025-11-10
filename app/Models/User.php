@@ -9,12 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as AuthUserModel;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
+use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends AuthUserModel
+
+class User extends AuthUserModel implements JWTSubject
 {
     use HasFactory, Notifiable;
-//    use HasApiTokens;
 
     /**
      * The attributes that are mass assignable.
@@ -73,6 +73,20 @@ class User extends AuthUserModel
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+        ];
+    }
+
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    public function getJWTCustomClaims(): array
+    {
+        return [
+            "id" => $this->id,
+            "first_name" => $this->first_name,
+            "email" => $this->email
         ];
     }
 }

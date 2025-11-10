@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Exceptions\Contracts\ApiException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -43,12 +44,12 @@ class GlobalExceptionHandler extends Handler
         if ($ex instanceof ValidationException) {
             $response['errors'] = $ex->errors();
         }
-        // Include error details only in debug mode
+//         Include error details only in debug mode
         if (config('app.debug')) {
             $response['exception'] = class_basename($ex);
             $response['trace'] = $ex->getTraceAsString();
         }
-        unset($response['exception'], $response['trace']);
+//        unset($response['exception'], $response['trace']);
 
         return response()->json($response, $status);
     }
@@ -60,6 +61,10 @@ class GlobalExceptionHandler extends Handler
     {
         // If exception has a getStatusCode method (custom exceptions)
         if (method_exists($e, 'getStatusCode')) {
+            return $e->getStatusCode();
+        }
+
+        if ($e instanceof ApiException) {
             return $e->getStatusCode();
         }
 
@@ -75,6 +80,9 @@ class GlobalExceptionHandler extends Handler
 
     protected function getMessageFor(Throwable $e): string
     {
+        if ($e instanceof ApiException) {
+            return $e->getErrorMessage();
+        }
         // If exception has a message, use it
         if (!empty($e->getMessage())) {
             return $e->getMessage();

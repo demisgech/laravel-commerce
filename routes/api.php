@@ -1,10 +1,28 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+
+Route::group([
+    "middleware" => "api",
+    "prefix" => "auth"], function () {
+    Route::controller(AuthController::class)
+        ->group(function () {
+            Route::post('login', 'login');
+            Route::post('refresh_token', 'refresh');
+        });
+    Route::middleware(['jwt.auth'])
+        ->controller(AuthController::class)
+        ->group(function () {
+            Route::get('me', 'me');
+            Route::post('logout', 'logout');
+        });
+
+});
 
 Route::controller(UserController::class)
     ->prefix('/users')
