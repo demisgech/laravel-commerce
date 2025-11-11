@@ -5,12 +5,14 @@ namespace App\Exceptions;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Validation\UnauthorizedException;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+
 use Throwable;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Exceptions\TokenExpiredException;
@@ -64,7 +66,7 @@ class GlobalExceptionHandler extends Handler
             ], 400);
         }
 
-        if ($ex instanceof UnauthorizedException) {
+        if ($ex instanceof UnauthorizedHttpException) {
             return response()->json([
                 "error" => $ex->getMessage(),
             ], 403);
