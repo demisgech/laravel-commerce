@@ -18,3 +18,7 @@ Content-Type: application/json
 ###
 
 GET http://localhost:8000/api/carts
+
+###
+
+POST http://localhost:8000/api/products/1
